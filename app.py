@@ -15,6 +15,10 @@ def download():
     
     url = data.get('url')
     folder = data.get('folder')
+    format = data.get('format', 'best')
+    
+    if format not in ('best', 'worst', 'audio_only', 'audio_optimized'):
+        return jsonify({"error": "Format invalido. Opciones: best, worst, audio_only, audio_optimized"}), 400
     
     if not url:
         return jsonify({"error": "URL es requerida"}), 400
@@ -22,7 +26,7 @@ def download():
     if not folder:
         return jsonify({"error": "Folder es requerido"}), 400
     
-    task = queue_manager.add_task(url, folder)
+    task = queue_manager.add_task(url, folder, format)
     status = queue_manager.get_status()
     
     if status['active'] == task.id:
@@ -55,7 +59,7 @@ def remove_from_queue(task_id):
 
 
 def process_task(task):
-    success, message = downloader.download(task.url, task.folder)
+    success, message = downloader.download(task.url, task.folder, task.format)
     
     if success:
         task.status = "completed"

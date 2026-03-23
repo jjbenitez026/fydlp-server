@@ -11,6 +11,7 @@ class DownloadTask:
     id: str
     url: str
     folder: str
+    format: str = "best"
     status: str = "pending"
     error: Optional[str] = None
     created_at: float = field(default_factory=time.time)
@@ -29,11 +30,12 @@ class QueueManager:
     def set_task_complete_callback(self, callback: Callable[[DownloadTask], None]):
         self._on_task_complete = callback
 
-    def add_task(self, url: str, folder: str) -> DownloadTask:
+    def add_task(self, url: str, folder: str, format: str = "best") -> DownloadTask:
         task = DownloadTask(
             id=str(uuid.uuid4())[:8],
             url=url,
-            folder=folder
+            folder=folder,
+            format=format
         )
         self._tasks[task.id] = task
         
